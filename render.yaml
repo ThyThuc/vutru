@@ -1,0 +1,15 @@
+# Đặt file này cùng cấp với package.json trong repository GitHub.
+services:
+  - type: web
+    name: starfall
+    runtime: node
+    branch: main
+    region: singapore
+    plan: free
+    buildCommand: npm ci --omit=dev && npm run check && npm test
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07101c" />
+  <meta name="description" content="STARFALL — điều khiển phi thuyền, chống lại đàn sinh vật ngoài hành tinh và hạ gục boss giữa những vùng không gian xa lạ." />
+  <title>STARFALL — Vành đai cuối cùng</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./responsive.css" />
+</head>
+<body>
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="rifle" viewBox="0 0 120 40"><path d="M12 14h37l7-6h17l7 6h22v12H80l-7 6H56l-7-6H12z"/><path d="M24 18h65M24 22h65" fill="none" stroke="#17201f" stroke-width="2"/><path d="M103 16h10v8h-10z"/></symbol>
+    <symbol id="shotgun" viewBox="0 0 120 40"><path d="M12 16h52l12 4-12 4H12z"/><path d="M79 19 107 7M79 20h34M79 21l28 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/><circle cx="28" cy="20" r="3" fill="#17201f"/></symbol>
+    <symbol id="marksman" viewBox="0 0 120 40"><path d="M8 18h35l10-11h16l10 11h34v4H79L69 33H53L43 22H8z"/><path d="M23 20h88" fill="none" stroke="#17201f" stroke-width="2"/><path d="m57 15 8 5-8 5-8-5z" fill="#17201f"/></symbol>
+    <symbol id="launcher" viewBox="0 0 120 40"><path d="M13 17h34l11-11 8 11h27l17 3-17 3H66L58 34 47 23H13z"/><circle cx="81" cy="20" r="8" fill="#17201f"/><circle cx="81" cy="20" r="4"/><path d="M9 20h14" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  </defs></svg>
+  <canvas id="gameCanvas" aria-label="Đấu trường không gian nhìn từ trên xuống"></canvas>
+
+  <main id="menuOverlay" class="menu-overlay">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="STARFALL, trang chính"><span class="brand-mark">S<span>F</span></span><span>STARFALL<small>XENOFRONT / SPACE COMBAT</small></span></a>
+      <span class="masthead-note"><i></i> TÍN HIỆU NGOÀI VÀNH ĐAI <span class="separator">/</span> PHI ĐỘI NOVA-01</span>
+    </header>
+
+    <section class="briefing">
+      <div class="eyebrow"><span class="short-rule"></span> NHẬT KÝ TÀU · TÍN HIỆU KHẨN CẤP 07</div>
+      <h1>STARFALL<span>VÀNH ĐAI CUỐI CÙNG</span></h1>
+      <p class="intro">Tín hiệu cầu cứu vừa tắt. Đàn sinh vật đã tràn qua tuyến phòng thủ. Khởi động động cơ, nạp lõi năng lượng và mở đường về nhà.</p>
+      <div class="section-label"><span>01 / CHỌN HÀNH TRÌNH</span><span>KỶ LỤC</span></div>
+      <div class="mission-list" aria-label="Chế độ chơi">
+        <button class="mode-card active" data-mode="survival" aria-pressed="true"><span class="mission-number">01</span><span class="mission-copy"><strong>Chiến tuyến Nova</strong><small>Chống từng đợt xâm lăng. Boss xuất hiện mỗi ba đợt.</small></span><span class="mission-record" id="best-survival">0</span><span class="mission-arrow">↗</span></button>
+        <button class="mode-card" data-mode="timeattack" aria-pressed="false"><span class="mission-number">02</span><span class="mission-copy"><strong>Đột kích 90 giây</strong><small>Phá vòng vây, săn sinh vật ưu tú và hạ boss.</small></span><span class="mission-record" id="best-timeattack">0</span><span class="mission-arrow">↗</span></button>
+        <button class="mode-card" data-mode="bossrush" aria-pressed="false"><span class="mission-number">03</span><span class="mission-copy"><strong>Săn chúa đàn</strong><small>Đối đầu liên tiếp ba sinh vật đầu đàn.</small></span><span class="mission-record" id="best-bossrush">0</span><span class="mission-arrow">↗</span></button>
+        <button class="mode-card" data-mode="aimarena" aria-pressed="false"><span class="mission-number">04</span><span class="mission-copy"><strong>Vùng nhiễu xạ</strong><small>Thử phản xạ giữa bầy sinh vật và boss phục kích.</small></span><span class="mission-record" id="best-aimarena">0</span><span class="mission-arrow">↗</span></button>
+      </div>
+
+      <div class="difficulty"><span class="section-label">02 / CẤP ĐE DỌA</span><div class="segmented" aria-label="Độ khó"><button class="diff-btn" data-diff="easy" aria-pressed="false">Tập sự</button><button class="diff-btn active" data-diff="normal" aria-pressed="true">Phi công</button><button class="diff-btn" data-diff="hard" aria-pressed="false">Át chủ bài</button></div></div>
+      <button id="btnPlay" class="btn-primary deploy-button"><span>KHỞI ĐỘNG PHI THUYỀN</span><span aria-hidden="true">→</span></button>
+      <div class="menu-settings"><button id="toggleSoundMenu">Âm thanh: BẬT</button><button id="toggleShakeMenu">Rung máy: BẬT</button><button id="toggleAutoFireMenu">Tự bắn: TẮT</button></div>
+    </section>
+
+    <aside class="field-caption" aria-label="Khu vực tác chiến"><span class="eyebrow">VÙNG TÍN HIỆU MẤT DẤU</span><h2>VÀNH ĐAI NGOẠI BIÊN<span>SECTOR 07</span></h2><p>Nhiễu từ trường dày đặc.<br>Không còn tàu tiếp viện.</p><span class="coordinate">DISTANCE 4.8 AU &nbsp; / &nbsp; COMMS LOST</span></aside>
+
+    <div class="loadout-preview"><span class="section-label">LÕI VŨ KHÍ TRÊN TÀU</span><div><svg><use href="#rifle"/></svg><span>PHOTON <small>BLASTER</small></span></div><div><svg><use href="#shotgun"/></svg><span>ION <small>SCATTER</small></span></div><div><svg><use href="#marksman"/></svg><span>RAIL <small>LANCE</small></span></div><div><svg><use href="#launcher"/></svg><span>NOVA <small>TORPEDO</small></span></div></div>
+
+    <footer class="menu-footer"><span class="mouse-help"><kbd>WASD</kbd> lái tàu <kbd>CHUỘT</kbd> ngắm / bắn <kbd>R</kbd> nạp lõi</span><span class="mouse-help"><kbd>1–4</kbd> đổi vũ khí <kbd>SHIFT</kbd> lướt <kbd>ESC</kbd> tạm dừng</span><span class="touch-help">Cần trái: lái tàu · Cần phải: ngắm & bắn</span><span class="touch-help">Chạm vũ khí để đổi · Chạm lõi đạn để nạp</span></footer>
+  </main>
+
+  <div id="banner" role="status"><div id="bannerText"></div></div>
+  <div id="hud" class="hidden">
+    <section class="hud-vitals"><div class="hud-tag"><span class="status-dot"></span> NOVA-01 / PILOT</div><div class="meter-label"><span>THÂN TÀU</span><span id="hudHpText">100 / 100</span></div><div class="meter"><div id="hudHpBar" style="width:100%"></div></div><div class="armor-row"><span>KHIÊN</span><div class="meter armor"><div id="hudShieldBar"></div></div><span id="hudShieldText">20 / 60</span></div><div class="dash-meter"><span>TĂNG TỐC</span><div class="meter"><div id="hudDashBar" style="width:100%"></div></div></div><div id="hudBuffs"></div></section>
+    <section class="hud-mission"><div class="mission-indicator"><span id="hudModeLabel">CHIẾN TUYẾN NOVA</span><span id="hudProgress">ĐỢT 1</span></div><div id="bossBarWrap" class="hidden"><div class="meter-label"><span id="bossName">CHÚA ĐÀN</span><span id="bossHpText">100%</span></div><div class="meter"><div id="bossHpBar" style="width:100%"></div></div></div></section>
+    <section class="hud-score"><span class="hud-tag">ĐIỂM NHIỆM VỤ</span><strong id="hudScore">0</strong><span id="hudCombo">x1</span><span id="hudComboTimerWrap" class="hidden"><span id="hudComboTimerBar"></span></span></section>
+    <div class="hud-controls"><button id="btnAutoFireHud">TỰ BẮN <span id="autoFireHudState">TẮT</span></button><button id="btnMuteHud" aria-label="Bật hoặc tắt âm thanh">ÂM</button><button id="btnPauseHud" aria-label="Tạm dừng">Ⅱ</button></div>
+    <div id="weaponBar" aria-label="Chọn vũ khí"><button class="weapon-slot active" data-weapon="0"><kbd>1</kbd><svg><use href="#rifle"/></svg><span>PHOTON</span></button><button class="weapon-slot" data-weapon="1"><kbd>2</kbd><svg><use href="#shotgun"/></svg><span>ION BURST</span></button><button class="weapon-slot" data-weapon="2"><kbd>3</kbd><svg><use href="#marksman"/></svg><span>RAIL LANCE</span></button><button class="weapon-slot" data-weapon="3"><kbd>4</kbd><svg><use href="#launcher"/></svg><span>NOVA</span></button></div>
+    <button id="btnReload" class="ammo-panel" aria-label="Nạp lõi năng lượng"><span id="hudWeaponName">PHOTON BLASTER</span><span class="ammo-count"><strong id="hudAmmo">100</strong><span>/ <span id="hudMagSize">100</span></span></span><span id="hudReloadLabel">R · NẠP LÕI</span><span class="reload-track"><span id="hudReloadBar"></span></span></button>
+  </div>
+
+  <div id="moveJoystick" class="joystick-zone"><div id="moveKnob" class="joystick-knob"></div><span>LÁI TÀU</span></div>
+  <div id="aimJoystick" class="joystick-zone"><div id="aimKnob" class="joystick-knob"></div><span>NGẮM / BẮN</span></div>
+  <button id="touchDashBtn">LƯỚT</button>
+
+  <div id="pauseOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><section class="dialog"><span class="eyebrow">CHẾ ĐỘ AN TOÀN</span><h2 id="pauseTitle">Tạm ngắt động cơ.</h2><p>Tọa độ tàu đã được giữ nguyên.</p><button id="btnResume" class="btn-primary">TIẾP TỤC BAY <span>→</span></button><div class="pause-settings"><button id="toggleSoundPause">Âm thanh <span>BẬT</span></button><button id="toggleShakePause">Rung máy <span>BẬT</span></button><button id="toggleAutoFirePause">Tự động bắn <span>TẮT</span></button></div><div class="dialog-actions"><button id="btnRestartPause" class="secondary-button">Chơi lại</button><button id="btnMenuPause" class="secondary-button">Về boong tàu</button></div></section></div>
+  <div id="upgradeOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle"><section class="dialog upgrade-dialog"><span class="eyebrow">KỸ SƯ GỬI GÓI NÂNG CẤP</span><h2 id="upgradeTitle">Tàu đã vào vùng an toàn.</h2><p>Chọn một mô-đun trước đợt sinh vật kế tiếp.</p><div id="upgradeCards"></div></section></div>
+  <div id="gameOverOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle"><section class="dialog end-dialog"><span class="eyebrow">NHẬT KÝ PHI ĐỘI NOVA</span><h2 id="endTitle">Tín hiệu nhiệm vụ kết thúc.</h2><p id="endSubtitle"></p><span id="endRecordBadge" class="record-badge hidden">KỶ LỤC MỚI</span><div class="end-result"><div><span>ĐIỂM ĐẠT ĐƯỢC</span><strong id="endScore">0</strong></div><div><span>KỶ LỤC PHI ĐỘI</span><strong id="endBest">0</strong></div></div><div id="endStatsGrid"></div><button id="btnPlayAgain" class="btn-primary">PHÓNG TÀU LẠI <span>R ↵</span></button><button id="btnBackMenu" class="secondary-button">Về boong tàu</button></section></div>
+
+  <script src="./device.js" defer></script>
+  <script src="./aliens.js" defer></script>
+  <script src="./renderer.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "starfall-xeno",
+  "version": "1.0.0",
+  "description": "STARFALL: game phi thuyền không gian bắn sinh vật ngoài hành tinh",
+  "private": true,
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "start": "node backend/server.js",
+    "check": "node --check backend/server.js && node --check frontend/device.js && node --check frontend/aliens.js && node --check frontend/renderer.js && node --check frontend/app.js",
+    "test": "node --test"
+  }
+}

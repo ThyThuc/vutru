@@ -1,0 +1,360 @@
+/* Màn hình và phương thức nhập được cập nhật bởi device.js, kể cả khi xoay máy. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --viewport-height: 100dvh;
+  --page-gutter: clamp(24px, 5vw, 144px);
+  --play-top: 150px;
+  --play-bottom: 142px;
+  --play-left: 96px;
+  --play-right: 96px;
+  --stick-size: 116px;
+}
+
+html, body, #gameCanvas, #hud, .menu-overlay, .overlay {
+  height: var(--viewport-height);
+}
+
+#gameCanvas, #hud, .menu-overlay, .overlay { bottom: auto; }
+.menu-overlay {
+  padding: var(--safe-top) calc(var(--page-gutter) + var(--safe-right)) var(--safe-bottom) calc(var(--page-gutter) + var(--safe-left));
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.masthead { flex-shrink: 0; }
+.mission-copy, .end-result > div { min-width: 0; }
+#hudBuffs:empty { display: none; }
+.briefing h1 { font-size: clamp(58px, 6vw, 88px); overflow-wrap: normal; }
+.intro { max-width: 100%; }
+.field-caption { right: calc(var(--page-gutter) + var(--safe-right)); }
+.loadout-preview { right: calc(var(--page-gutter) + var(--safe-right)); }
+.menu-footer { flex-wrap: wrap; }
+.touch-help { display: none; }
+.hud-vitals { left: calc(24px + var(--safe-left)); top: calc(22px + var(--safe-top)); }
+.hud-score { right: calc(24px + var(--safe-right)); top: calc(22px + var(--safe-top)); }
+.hud-controls { right: calc(24px + var(--safe-right)); top: calc(120px + var(--safe-top)); }
+.hud-mission { top: calc(23px + var(--safe-top)); }
+#weaponBar { bottom: calc(22px + var(--safe-bottom)); }
+.ammo-panel { right: calc(24px + var(--safe-right)); bottom: calc(24px + var(--safe-bottom)); }
+#banner { top: calc(116px + var(--safe-top)); }
+#bannerText { overflow-wrap: anywhere; line-height: 1.6; }
+.overlay {
+  padding: calc(20px + var(--safe-top)) calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  align-items: safe center;
+  overscroll-behavior: contain;
+}
+.dialog { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; flex-shrink: 0; }
+.dialog h2 { overflow-wrap: anywhere; }
+.end-result strong { overflow-wrap: anywhere; }
+#endStatsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Desktop rộng: giới hạn độ dài dòng, giữ HUD ở rìa thay vì kéo giãn chữ. */
+[data-layout="desktop"] .briefing { width: 510px; max-width: 40%; padding-top: 46px; }
+[data-layout="desktop"] .briefing h1 { font-size: 94px; }
+[data-layout="desktop"] .mode-card { min-height: 86px; }
+[data-layout="desktop"] .mission-copy strong { font-size: 17px; }
+[data-layout="desktop"] .mission-copy small { font-size: 12px; }
+[data-layout="desktop"] .loadout-preview { max-width: 690px; bottom: 130px; }
+[data-layout="desktop"] .field-caption { top: 150px; }
+[data-layout="desktop"] .hud-vitals { width: 246px; }
+[data-layout="desktop"] .hud-tag { font-size: 10px; }
+[data-layout="desktop"] .meter-label { font-size: 10px; }
+[data-layout="desktop"] .weapon-slot { min-width: 112px; padding: 12px 16px; }
+[data-layout="desktop"] .weapon-slot > span { font-size: 10px; }
+
+/* Laptop: menu và nút triển khai vừa cửa sổ có chiều cao 720–900px. */
+[data-layout="laptop"] .masthead { height: 72px; }
+[data-layout="laptop"] .briefing { width: 430px; max-width: 45%; padding: 22px 0; }
+[data-layout="laptop"] .briefing h1 { font-size: 70px; margin: 18px 0 12px; letter-spacing: -3px; }
+[data-layout="laptop"] .intro { margin-bottom: 20px; line-height: 1.6; }
+[data-layout="laptop"] .mode-card { min-height: 66px; padding-top: 10px; padding-bottom: 10px; }
+[data-layout="laptop"] .difficulty { padding: 16px 0; }
+[data-layout="laptop"] .menu-settings { margin-top: 10px; }
+[data-layout="laptop"] .menu-footer { padding: 14px 0; }
+[data-layout="laptop"] .field-caption { top: 118px; }
+[data-layout="laptop"] .loadout-preview { bottom: 112px; }
+
+/* Tablet dọc và cửa sổ PC vừa: hai cột nhiệm vụ, trang bị nằm trong luồng cuộn. */
+[data-layout="tablet"] { --play-top: 166px; --play-left: 76px; --play-right: 76px; }
+[data-layout="tablet"] .menu-overlay { background: linear-gradient(90deg, #090e15fa, #090e15d0); }
+[data-layout="tablet"] .masthead { height: 80px; }
+[data-layout="tablet"] .masthead-note { font-size: 8px; letter-spacing: .5px; }
+[data-layout="tablet"] .separator { margin: 0 8px; }
+[data-layout="tablet"] .briefing { width: 100%; max-width: 100%; padding: 32px 0 24px; }
+[data-layout="tablet"] .briefing h1 { font-size: 76px; margin-top: 20px; }
+[data-layout="tablet"] .intro { max-width: 480px; }
+[data-layout="tablet"] .mission-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+[data-layout="tablet"] .mode-card { min-height: 112px; }
+[data-layout="tablet"] .mission-copy strong { font-size: 16px; }
+[data-layout="tablet"] .mission-copy small { font-size: 12px; }
+[data-layout="tablet"] .difficulty { justify-content: flex-start; gap: 24px; }
+[data-layout="tablet"] .deploy-button { max-width: 440px; }
+[data-layout="tablet"] .menu-settings { max-width: 440px; }
+[data-layout="tablet"] .field-caption { display: none; }
+[data-layout="tablet"] .loadout-preview { position: static; width: 100%; max-width: none; padding: 20px 0 24px; }
+[data-layout="tablet"] .loadout-preview svg { max-width: 140px; height: 48px; }
+[data-layout="tablet"] .menu-footer { font-size: 11px; padding: 18px 0; }
+[data-layout="tablet"] .hud-vitals { left: calc(18px + var(--safe-left)); width: 190px; padding: 11px; }
+[data-layout="tablet"] .hud-mission { width: 280px; }
+[data-layout="tablet"] .hud-score { right: calc(18px + var(--safe-right)); }
+[data-layout="tablet"] .hud-controls { right: calc(18px + var(--safe-right)); }
+
+/* Điều khiển cảm ứng độc lập với chiều rộng trình duyệt. */
+[data-input="touch"] { --play-bottom: 254px; }
+[data-input="touch"] .mouse-help { display: none; }
+[data-input="touch"] .touch-help { display: block; }
+[data-input="touch"] .menu-settings button,
+[data-input="touch"] .diff-btn,
+[data-input="touch"] .hud-controls button,
+[data-input="touch"] .secondary-button { min-height: 44px; }
+[data-input="touch"] .diff-btn { padding: 12px 18px; font-size: 12px; }
+[data-input="touch"] .menu-settings button { font-size: 11px; }
+[data-input="touch"] .hud-controls button { min-width: 44px; font-size: 10px; }
+[data-input="touch"] #weaponBar { bottom: calc(182px + var(--safe-bottom)); width: min(500px, calc(100% - 48px)); }
+[data-input="touch"] .weapon-slot { flex: 1; min-width: 0; min-height: 64px; padding: 10px 8px; }
+[data-input="touch"] .weapon-slot > span { font-size: 9px; }
+[data-input="touch"] .ammo-panel { left: 50%; right: auto; bottom: calc(26px + var(--safe-bottom)); transform: translateX(-50%); min-width: 96px; min-height: 44px; text-align: center; border: 0; }
+[data-input="touch"] #hudWeaponName { display: none; }
+[data-input="touch"] #hudReloadLabel { font-size: 9px; }
+[data-input="touch"] .joystick-zone { width: var(--stick-size); height: var(--stick-size); bottom: calc(26px + var(--safe-bottom)); }
+[data-input="touch"] #moveJoystick { left: calc(28px + var(--safe-left)); }
+[data-input="touch"] #aimJoystick { right: calc(28px + var(--safe-right)); }
+[data-input="touch"] .joystick-zone > span { font-size: 8px; }
+[data-layout="tablet"][data-input="touch"] .joystick-knob { width: 48px; height: 48px; }
+[data-layout="phone-landscape"] .joystick-knob { width: 36px; height: 36px; }
+[data-input="touch"] #touchDashBtn { left: 50%; right: auto; bottom: calc(128px + var(--safe-bottom)); transform: translateX(-50%); width: 48px; height: 48px; font-size: 12px; }
+
+/* Điện thoại dọc: menu một cột, HUD gọn và chừa vùng chiến đấu ở giữa. */
+[data-layout="phone"] { --play-top: 232px; --play-bottom: 144px; --play-left: 42px; --play-right: 42px; --page-gutter: 22px; --stick-size: 100px; }
+[data-layout="phone"] .menu-overlay { background: linear-gradient(90deg, #090e15fa, #090e15eb); }
+[data-layout="phone"] .masthead { height: 68px; }
+[data-layout="phone"] .masthead-note { display: none; }
+[data-layout="phone"] .briefing { width: 100%; max-width: 100%; padding: 26px 0; }
+[data-layout="phone"] .briefing h1 { font-size: clamp(48px, 16vw, 76px); margin: 24px 0 14px; letter-spacing: -2px; }
+[data-layout="phone"] h1 > span { font-size: 13px; letter-spacing: 2.5px; }
+[data-layout="phone"] .eyebrow { font-size: 9px; letter-spacing: .6px; }
+[data-layout="phone"] .intro { font-size: 12px; }
+[data-layout="phone"] .field-caption,
+[data-layout="phone"] .loadout-preview { display: none; }
+[data-layout="phone"] .mode-card { min-height: 84px; gap: 10px; }
+[data-layout="phone"] .mission-copy strong { font-size: 15px; }
+[data-layout="phone"] .mission-copy small { font-size: 11px; }
+[data-layout="phone"] .section-label { font-size: 9px; letter-spacing: 1px; }
+[data-layout="phone"] .difficulty { flex-wrap: wrap; gap: 12px; padding: 22px 0; }
+[data-layout="phone"] .difficulty > .section-label { width: 100%; }
+[data-layout="phone"] .segmented { width: 100%; }
+[data-layout="phone"] .diff-btn { flex: 1; }
+[data-layout="phone"] .menu-settings { gap: 6px; }
+[data-layout="phone"] .menu-settings button { flex: 1; font-size: 9px; }
+[data-layout="phone"] .menu-footer { display: block; line-height: 2.2; padding-bottom: 24px; font-size: 10px; }
+[data-layout="phone"] .menu-footer > .mouse-help { margin-bottom: 6px; }
+[data-layout="phone"][data-input="mouse"] .mouse-help { display: block; }
+[data-layout="phone"][data-input="mouse"] #weaponBar { bottom: calc(112px + var(--safe-bottom)); }
+[data-layout="phone"][data-input="mouse"] .ammo-panel { left: 50%; right: auto; bottom: calc(18px + var(--safe-bottom)); transform: translateX(-50%); min-width: 122px; text-align: center; }
+[data-layout="phone"] .hud-vitals { top: calc(12px + var(--safe-top)); left: calc(12px + var(--safe-left)); width: min(46%, 176px); padding: 9px; }
+[data-layout="phone"] .hud-vitals .hud-tag { display: none; }
+[data-layout="phone"] .meter-label { font-size: 8px; margin: 0 0 7px; }
+[data-layout="phone"] .armor-row { font-size: 8px; gap: 6px; margin-top: 8px; }
+[data-layout="phone"] .dash-meter { font-size: 7px; margin-top: 8px; }
+[data-layout="phone"] .hud-score { right: calc(12px + var(--safe-right)); top: calc(12px + var(--safe-top)); }
+[data-layout="phone"] .hud-score .hud-tag { font-size: 7px; }
+[data-layout="phone"] .hud-score strong { font-size: 26px; margin: 3px 0; }
+[data-layout="phone"] .hud-score #hudCombo { font-size: 10px; }
+[data-layout="phone"] .hud-controls { top: calc(90px + var(--safe-top)); right: calc(12px + var(--safe-right)); }
+[data-layout="phone"] .hud-controls button { padding: 7px; font-size: 9px; }
+[data-layout="phone"] .hud-mission { top: calc(144px + var(--safe-top)); width: calc(100% - 24px - var(--safe-left) - var(--safe-right)); }
+[data-layout="phone"] .mission-indicator { font-size: 9px; padding: 9px 6px; gap: 10px; }
+[data-layout="phone"] #bossBarWrap { padding: 9px; }
+[data-layout="phone"] #bossName { font-size: 8px; }
+[data-layout="phone"] #banner { top: calc(220px + var(--safe-top)); }
+[data-layout="phone"] #bannerText { font-size: 9px; letter-spacing: 1px; padding: 8px 12px; }
+[data-layout="phone"] #weaponBar { left: 50%; width: calc(100% - 24px - var(--safe-left) - var(--safe-right)); }
+[data-layout="phone"] .weapon-slot { min-width: 0; flex: 1; padding: 8px 4px; }
+[data-layout="phone"] .weapon-slot svg { width: min(100%, 62px); height: 26px; }
+[data-layout="phone"] .weapon-slot > span { font-size: 8px; letter-spacing: 0; }
+[data-layout="phone"] .ammo-panel { padding: 8px; }
+[data-layout="phone"] .ammo-count strong { font-size: 28px; }
+[data-layout="phone"] .ammo-count > span { font-size: 11px; }
+[data-layout="phone"] #hudReloadLabel { font-size: 8px; }
+[data-layout="phone"] .dialog { padding: 22px; }
+[data-layout="phone"] .dialog h2 { font-size: 25px; }
+[data-layout="phone"] #upgradeCards { grid-template-columns: 1fr; }
+[data-layout="phone"] .upgrade-card { padding: 16px; gap: 10px; }
+[data-layout="phone"] .end-result { gap: 12px; padding: 18px 0; }
+[data-layout="phone"] .end-result strong { font-size: 28px; }
+[data-layout="phone"] .end-result > div:last-child strong { font-size: 23px; }
+[data-layout="phone"] #endStatsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+[data-layout="phone"][data-input="touch"] { --play-bottom: 248px; }
+[data-layout="phone"][data-input="touch"] #weaponBar { bottom: calc(174px + var(--safe-bottom)); }
+[data-layout="phone"][data-input="touch"] .joystick-zone { bottom: calc(18px + var(--safe-bottom)); }
+[data-layout="phone"][data-input="touch"] #moveJoystick { left: calc(16px + var(--safe-left)); }
+[data-layout="phone"][data-input="touch"] #aimJoystick { right: calc(16px + var(--safe-right)); }
+[data-layout="phone"][data-input="touch"] .ammo-panel { bottom: calc(18px + var(--safe-bottom)); min-width: 76px; background: #10191ce8; }
+[data-layout="phone"][data-input="touch"] #touchDashBtn { bottom: calc(116px + var(--safe-bottom)); width: 46px; height: 46px; }
+
+/* Điện thoại ngang: hai mép dành cho ngón cái, giữa là vũ khí và lõi năng lượng. */
+[data-layout="phone-landscape"] { --play-top: 100px; --play-bottom: 122px; --play-left: 128px; --play-right: 128px; --page-gutter: 24px; --stick-size: 86px; }
+[data-layout="phone-landscape"] .masthead { height: 60px; }
+[data-layout="phone-landscape"] .masthead-note { display: none; }
+[data-layout="phone-landscape"] .briefing { width: 100%; max-width: 100%; padding: 22px 0; }
+[data-layout="phone-landscape"] .briefing h1 { font-size: 52px; margin: 18px 0 12px; }
+[data-layout="phone-landscape"] .intro { max-width: 100%; margin-bottom: 20px; }
+[data-layout="phone-landscape"] .mission-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+[data-layout="phone-landscape"] .mode-card { min-height: 84px; gap: 10px; }
+[data-layout="phone-landscape"] .mission-copy strong { font-size: 14px; }
+[data-layout="phone-landscape"] .mission-copy small { font-size: 11px; }
+[data-layout="phone-landscape"] .field-caption,
+[data-layout="phone-landscape"] .loadout-preview { display: none; }
+[data-layout="phone-landscape"] .menu-footer { font-size: 10px; }
+[data-layout="phone-landscape"] .hud-vitals { width: 144px; left: calc(12px + var(--safe-left)); top: calc(10px + var(--safe-top)); padding: 8px; }
+[data-layout="phone-landscape"] .hud-vitals .hud-tag { display: none; }
+[data-layout="phone-landscape"] .meter-label { font-size: 8px; margin: 0 0 6px; }
+[data-layout="phone-landscape"] .armor-row { font-size: 7px; margin-top: 7px; }
+[data-layout="phone-landscape"] .dash-meter { font-size: 6px; margin-top: 6px; }
+[data-layout="phone-landscape"] .hud-mission { top: calc(10px + var(--safe-top)); width: clamp(190px, 35vw, 290px); }
+[data-layout="phone-landscape"] .mission-indicator { font-size: 8px; padding: 8px; gap: 10px; }
+[data-layout="phone-landscape"] #bossBarWrap { padding: 8px; }
+[data-layout="phone-landscape"] .hud-score { top: calc(10px + var(--safe-top)); right: calc(12px + var(--safe-right)); }
+[data-layout="phone-landscape"] .hud-score { font-size: 10px; line-height: 1; }
+[data-layout="phone-landscape"] .hud-score strong { font-size: 24px; line-height: 1; margin: 0; }
+[data-layout="phone-landscape"] .hud-score .hud-tag { display: none; }
+[data-layout="phone-landscape"] .hud-controls { top: calc(58px + var(--safe-top)); right: calc(12px + var(--safe-right)); }
+[data-layout="phone-landscape"] .hud-controls button { font-size: 8px; padding: 6px; }
+[data-layout="phone-landscape"] #banner { top: calc(94px + var(--safe-top)); }
+[data-layout="phone-landscape"] #bannerText { font-size: 8px; padding: 6px 12px; }
+[data-layout="phone-landscape"] #weaponBar { left: 50%; bottom: calc(12px + var(--safe-bottom)); width: min(430px, calc(100% - 260px - var(--safe-left) - var(--safe-right))); }
+[data-layout="phone-landscape"] .weapon-slot { min-height: 54px; padding: 6px 5px; }
+[data-layout="phone-landscape"] .weapon-slot svg { width: 54px; max-width: 100%; height: 22px; }
+[data-layout="phone-landscape"] .weapon-slot > span { font-size: 7px; letter-spacing: 0; }
+[data-layout="phone-landscape"] .ammo-panel { left: 50%; right: auto; bottom: calc(76px + var(--safe-bottom)); transform: translateX(-50%); min-width: 146px; padding: 5px 10px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 0 8px; text-align: center; }
+[data-layout="phone-landscape"] #hudWeaponName { display: none; }
+[data-layout="phone-landscape"] .ammo-panel .ammo-count { margin: 0; grid-row: span 2; }
+[data-layout="phone-landscape"] .ammo-count strong { font-size: 23px; }
+[data-layout="phone-landscape"] #hudReloadLabel { font-size: 7px; }
+[data-layout="phone-landscape"] .reload-track { margin-top: 3px; }
+[data-layout="phone-landscape"] .joystick-zone { bottom: calc(16px + var(--safe-bottom)); }
+[data-layout="phone-landscape"] #moveJoystick { left: calc(18px + var(--safe-left)); }
+[data-layout="phone-landscape"] #aimJoystick { right: calc(18px + var(--safe-right)); }
+[data-layout="phone-landscape"] #touchDashBtn { left: auto; right: calc(38px + var(--safe-right)); bottom: calc(112px + var(--safe-bottom)); transform: none; width: 44px; height: 44px; }
+[data-layout="phone-landscape"] .dialog { padding: 20px; }
+[data-layout="phone-landscape"] .dialog h2 { font-size: 24px; margin-top: 10px; }
+[data-layout="phone-landscape"] .dialog p { margin-bottom: 16px; }
+[data-layout="phone-landscape"] .upgrade-dialog { width: min(760px, 100%); }
+[data-layout="phone-landscape"] .upgrade-card { padding: 12px; gap: 10px; }
+[data-layout="phone-landscape"] .upgrade-card strong { font-size: 14px; }
+[data-layout="phone-landscape"] .upgrade-top { font-size: 8px; }
+
+@media (orientation: landscape) and (min-width: 1000px) {
+  [data-layout="tablet"] .menu-overlay { background: linear-gradient(90deg, #090e15fa 25%, #090e15a8 70%, #090e1520); }
+  [data-layout="tablet"] .briefing { width: 460px; max-width: 47%; }
+  [data-layout="tablet"] .briefing h1 { font-size: 68px; }
+  [data-layout="tablet"] .mission-list { display: block; }
+  [data-layout="tablet"] .mode-card { min-height: 78px; }
+  [data-layout="tablet"] .field-caption { display: block; top: 130px; }
+  [data-layout="tablet"] .loadout-preview { position: absolute; width: 40%; bottom: 120px; padding-bottom: 0; }
+  [data-layout="tablet"] .menu-footer { font-size: 10px; }
+}
+
+@media (max-width: 359px) {
+  [data-layout="phone"] { --page-gutter: 16px; }
+  [data-layout="phone"] .eyebrow { font-size: 8px; letter-spacing: .2px; }
+  [data-layout="phone"] .mission-copy strong { font-size: 14px; }
+  [data-layout="phone"] .menu-settings button { font-size: 8px; }
+}
+
+@media (max-width: 719px) {
+  [data-layout="tablet"] { --play-top: 256px; }
+  [data-layout="tablet"] .hud-mission { top: calc(160px + var(--safe-top)); width: calc(100% - 36px - var(--safe-left) - var(--safe-right)); }
+  [data-layout="tablet"] #banner { top: calc(250px + var(--safe-top)); }
+  [data-layout="tablet"] .briefing h1 { font-size: 66px; }
+  [data-layout="tablet"] .mission-copy strong { font-size: 14px; }
+  [data-layout="tablet"] .hud-controls { top: calc(104px + var(--safe-top)); }
+  [data-layout="tablet"] .hud-score { font-size: 10px; line-height: 1; }
+  [data-layout="tablet"] .hud-score strong { font-size: 32px; line-height: 1.1; }
+}
+
+/* Cửa sổ PC hẹp giữ đổi súng và nạp đạn cùng một hàng, không chồng lên nhau. */
+@media (max-width: 900px) {
+  [data-layout="tablet"][data-input="mouse"] #weaponBar { left: calc(18px + var(--safe-left)); transform: none; width: calc(100% - 214px - var(--safe-left) - var(--safe-right)); max-width: 500px; }
+  [data-layout="tablet"][data-input="mouse"] .weapon-slot { flex: 1; min-width: 0; padding: 10px 6px; }
+  [data-layout="tablet"][data-input="mouse"] .weapon-slot svg { max-width: 100%; }
+}
+
+/* Điện thoại ngang loại nhỏ: dành đủ chỗ cho nút cảm ứng và rút gọn tên boss. */
+@media (max-width: 639px) and (orientation: landscape) {
+  [data-layout="phone-landscape"] .hud-vitals { width: 128px; }
+  [data-layout="phone-landscape"] .hud-mission { width: clamp(132px, calc(100vw - 360px), 220px); }
+  [data-layout="phone-landscape"] #bossName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Cửa sổ máy tính thấp dùng HUD gọn, vẫn giữ chuột và bàn phím. */
+@media (max-height: 500px) and (min-width: 600px) {
+  [data-input="mouse"] { --play-top: 112px; --play-bottom: 92px; --play-left: 56px; --play-right: 56px; }
+  [data-input="mouse"] .hud-vitals { top: calc(10px + var(--safe-top)); width: 160px; padding: 8px; }
+  [data-input="mouse"] .hud-vitals .hud-tag,
+  [data-input="mouse"] .dash-meter,
+  [data-input="mouse"] .hud-score .hud-tag { display: none; }
+  [data-input="mouse"] .meter-label { font-size: 8px; margin: 6px 0; }
+  [data-input="mouse"] .armor-row { font-size: 8px; margin-top: 6px; }
+  [data-input="mouse"] .hud-mission { top: calc(10px + var(--safe-top)); width: clamp(180px, 34vw, 300px); }
+  [data-input="mouse"] .mission-indicator { padding: 8px; font-size: 8px; gap: 8px; }
+  [data-input="mouse"] #bossBarWrap { padding: 3px 8px 8px; }
+  [data-input="mouse"] .hud-score { top: calc(10px + var(--safe-top)); }
+  [data-input="mouse"] .hud-score strong { font-size: 25px; margin: 0; }
+  [data-input="mouse"] .hud-controls { top: calc(60px + var(--safe-top)); }
+  [data-input="mouse"] .hud-controls button { padding: 7px; font-size: 8px; }
+  [data-input="mouse"] #weaponBar { bottom: calc(12px + var(--safe-bottom)); }
+  [data-input="mouse"] .weapon-slot { min-height: 54px; padding: 6px; }
+  [data-input="mouse"] .weapon-slot svg { height: 24px; }
+  [data-input="mouse"] .weapon-slot > span { font-size: 8px; }
+  [data-input="mouse"] .ammo-panel { bottom: calc(12px + var(--safe-bottom)); min-width: 140px; padding: 8px; }
+  [data-input="mouse"] #hudWeaponName { display: none; }
+  [data-input="mouse"] .ammo-count strong { font-size: 25px; }
+  [data-input="mouse"] .ammo-panel .ammo-count { margin: 3px 0; }
+  [data-input="mouse"] #hudReloadLabel { font-size: 7px; }
+  [data-input="mouse"] #banner { top: calc(100px + var(--safe-top)); }
+}
+
+@media (max-height: 700px) and (orientation: portrait) {
+  [data-layout="phone"] { --play-top: 196px; --play-bottom: 132px; --stick-size: 88px; }
+  [data-layout="phone"] .hud-vitals { top: calc(8px + var(--safe-top)); padding: 8px; }
+  [data-layout="phone"] .hud-vitals .meter-label { line-height: 1; margin-bottom: 5px; }
+  [data-layout="phone"] .armor-row { margin-top: 6px; font-size: 7px; line-height: 1; }
+  [data-layout="phone"] .hud-score { top: calc(8px + var(--safe-top)); font-size: 10px; line-height: 1; }
+  [data-layout="phone"] .hud-score .hud-tag { display: none; }
+  [data-layout="phone"] .hud-score strong { font-size: 24px; line-height: 1; margin: 2px 0; }
+  [data-layout="phone"] .dash-meter { display: none; }
+  [data-layout="phone"] .hud-controls { top: calc(58px + var(--safe-top)); }
+  [data-layout="phone"] .hud-mission { top: calc(112px + var(--safe-top)); }
+  [data-layout="phone"] #banner { top: calc(185px + var(--safe-top)); }
+  [data-layout="phone"][data-input="touch"] { --play-bottom: 208px; }
+  [data-layout="phone"][data-input="touch"] #weaponBar { bottom: calc(140px + var(--safe-bottom)); }
+  [data-layout="phone"][data-input="touch"] .weapon-slot { min-height: 54px; padding: 6px 3px; }
+  [data-layout="phone"][data-input="touch"] .weapon-slot svg { height: 22px; }
+  [data-layout="phone"][data-input="touch"] .weapon-slot > span { font-size: 7px; }
+  [data-layout="phone"][data-input="touch"] .ammo-panel { bottom: calc(10px + var(--safe-bottom)); min-width: 76px; }
+  [data-layout="phone"][data-input="touch"] .ammo-count strong { font-size: 24px; }
+  [data-layout="phone"][data-input="touch"] .ammo-panel .ammo-count { margin: 3px 0; }
+  [data-layout="phone"][data-input="touch"] #hudReloadLabel { font-size: 7px; }
+  [data-layout="phone"][data-input="touch"] #touchDashBtn { bottom: calc(88px + var(--safe-bottom)); width: 44px; height: 44px; }
+  [data-layout="phone"][data-input="touch"] .joystick-zone { bottom: calc(12px + var(--safe-bottom)); }
+}
+
+@media (max-height: 700px) and (min-width: 1100px) {
+  [data-layout="laptop"] .masthead { height: 60px; }
+  [data-layout="laptop"] .briefing { padding: 18px 0; }
+  [data-layout="laptop"] .briefing h1 { font-size: 60px; margin-top: 14px; }
+  [data-layout="laptop"] .intro { margin-bottom: 14px; font-size: 12px; }
+  [data-layout="laptop"] .mode-card { min-height: 58px; }
+  [data-layout="laptop"] .difficulty { padding: 12px 0; }
+}
+
+/* Máy yếu giảm xử lý hậu cảnh; tùy chọn giảm chuyển động cũng được tôn trọng. */
+[data-quality="low"] .overlay { backdrop-filter: none; background: #0c100cf5; }
+[data-quality="low"] .field-caption { text-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
