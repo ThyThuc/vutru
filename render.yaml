@@ -6,10 +6,10 @@ services:
     branch: main
     region: singapore
     plan: free
-    buildCommand: npm ci --omit=dev && npm run check && npm test
+    buildCommand: npm ci --ignore-scripts --omit=dev && npm run check && npm test
     startCommand: npm start
     healthCheckPath: /healthz
-    autoDeployTrigger: commit
+    autoDeployTrigger: checksPass
     envVars:
       - key: NODE_ENV
         value: production

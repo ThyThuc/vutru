@@ -4,7 +4,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const vm = require('node:vm');
 
-function loadGame() {
+function loadGame(savedScores = null) {
   // Chạy mã gameplay thật; DOM, âm thanh và đồ họa được thay bằng môi trường tối thiểu.
   const elements = new Map();
   function element() {
@@ -16,6 +16,8 @@ function loadGame() {
       hasPointerCapture: () => false, releasePointerCapture() {},
       getContext: () => ({ setTransform() {} }),
       appendChild(child) { children.push(child); },
+      append(...nodes) { children.push(...nodes); },
+      replaceChildren(...nodes) { children.splice(0, children.length, ...nodes); },
       querySelector: () => children[0] || element(),
       querySelectorAll: () => children,
     };
@@ -44,7 +46,7 @@ function loadGame() {
   const sandbox = {
     Math: math, BattlefieldRenderer: Renderer, gameDevice: device,
     performance: { now: () => 0 },
-    localStorage: { getItem: () => null, setItem() {} },
+    localStorage: { getItem: () => savedScores, setItem() {} },
     document: {
       hidden: false,
       getElementById(id) {
@@ -72,6 +74,7 @@ function loadGame() {
       snapshot() {
         return {
           state: gameState, wave, enemyBullets: enemyBullets.length,
+          bestScores,
           bosses: bosses.map(b => ({ kind: b.kind, x: b.x, y: b.y, targetY: b.targetY, phase: b.phaseTimer })),
           targets: targets.map(t => ({ x: t.x, y: t.y, radius: t.radius })),
         };
@@ -133,4 +136,14 @@ test('defeating the wave 3 boss allows upgrading and starting wave 4', () => {
   assert.equal(next.state, 'playing');
   assert.equal(next.wave, 4);
   assert.equal(next.bosses.length, 0);
+});
+
+test('malformed or manipulated browser scores are ignored', () => {
+  const game = loadGame('{"survival":"999999","timeattack":-5,"bossrush":42,"aimarena":9999999999999999}');
+  const scores = game.snapshot().bestScores;
+  assert.equal(scores.survival, 0);
+  assert.equal(scores.timeattack, 0);
+  assert.equal(scores.bossrush, 42);
+  assert.equal(scores.aimarena, 0);
+  assert.equal(loadGame('x'.repeat(513)).snapshot().bestScores.bossrush, 0);
 });

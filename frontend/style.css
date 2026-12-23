@@ -98,6 +98,7 @@ h1 > span { display: block; font-family: var(--mono); font-size: 13px; letter-sp
 .meter-label { display: flex; justify-content: space-between; gap: 8px; font: 10px var(--mono); margin: 14px 0 7px; }
 .meter { height: 5px; background: #6c736f4b; overflow: hidden; }
 .meter > div { height: 100%; background: var(--accent); transition: width .12s; }
+#hudHpBar, #hudDashBar, #bossHpBar { width: 100%; }
 .armor-row { display: flex; align-items: center; gap: 9px; font: 9px var(--mono); color: #a2b5c5; margin-top: 9px; }
 .armor-row .meter { flex: 1; height: 3px; }
 #hudShieldBar { background: #a3b7a6; }

@@ -240,12 +240,23 @@
   let isTouchDevice = device.state.touch;
   let sceneDirty = true;
   let hudElapsed = 0;
+  let displayedBuffs = '';
 
   const BEST_KEY = 'starfall_xeno_best_v1';
   let bestScores = { survival: 0, timeattack: 0, bossrush: 0, aimarena: 0 };
   try {
-    const saved = JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
-    bestScores = { ...bestScores, ...saved };
+    const raw = localStorage.getItem(BEST_KEY);
+    if (raw && raw.length <= 512) {
+      const saved = JSON.parse(raw);
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        for (const mode of Object.keys(bestScores)) {
+          const value = saved[mode];
+          if (Number.isSafeInteger(value) && value >= 0 && value <= 1_000_000_000_000) {
+            bestScores[mode] = value;
+          }
+        }
+      }
+    }
   } catch (_) {}
 
   function saveBestScores() {
@@ -1129,11 +1140,22 @@
     const shuffled = [...UPGRADE_POOL].sort(() => Math.random() - 0.5);
     lastUpgradeOptions = shuffled.slice(0, 3);
     const container = $('upgradeCards');
-    container.innerHTML = '';
+    container.replaceChildren();
     lastUpgradeOptions.forEach((u, idx) => {
       const btn = document.createElement('button');
       btn.className = 'upgrade-card';
-      btn.innerHTML = `<span class="upgrade-top"><span>TRANG BỊ / ${u.id.toUpperCase()}</span><span>0${idx + 1}</span></span><strong>${u.title}</strong><p>${u.desc}</p>`;
+      const top = document.createElement('span');
+      top.className = 'upgrade-top';
+      const id = document.createElement('span');
+      id.textContent = `TRANG BỊ / ${u.id.toUpperCase()}`;
+      const number = document.createElement('span');
+      number.textContent = `0${idx + 1}`;
+      top.append(id, number);
+      const title = document.createElement('strong');
+      title.textContent = u.title;
+      const description = document.createElement('p');
+      description.textContent = u.desc;
+      btn.append(top, title, description);
       btn.addEventListener('click', () => chooseUpgrade(idx));
       container.appendChild(btn);
     });
@@ -1197,7 +1219,17 @@
       stats.push({ label: 'Thời gian', val: `${Math.floor(elapsedTime)}s` });
     }
 
-    $('endStatsGrid').innerHTML = stats.map(s => `<div><small>${s.label}</small><strong>${s.val}</strong></div>`).join('');
+    const statsGrid = $('endStatsGrid');
+    statsGrid.replaceChildren();
+    for (const stat of stats) {
+      const item = document.createElement('div');
+      const label = document.createElement('small');
+      label.textContent = stat.label;
+      const value = document.createElement('strong');
+      value.textContent = String(stat.val);
+      item.append(label, value);
+      statsGrid.appendChild(item);
+    }
 
     gameOverOverlay.classList.remove('hidden');
     gameOverOverlay.classList.add('flex');
@@ -1819,10 +1851,19 @@
       bossWrap.classList.add('hidden');
     }
 
-    let buffHtml = '';
-    if (buffs.rapid > 0) buffHtml += `<span>BẮN NHANH ${Math.ceil(buffs.rapid)}s</span>`;
-    if (buffs.doubleScore > 0) buffHtml += `<span>x2 ĐIỂM ${Math.ceil(buffs.doubleScore)}s</span>`;
-    if ($('hudBuffs').innerHTML !== buffHtml) $('hudBuffs').innerHTML = buffHtml;
+    const labels = [];
+    if (buffs.rapid > 0) labels.push(`BẮN NHANH ${Math.ceil(buffs.rapid)}s`);
+    if (buffs.doubleScore > 0) labels.push(`x2 ĐIỂM ${Math.ceil(buffs.doubleScore)}s`);
+    const nextBuffs = labels.join('|');
+    if (displayedBuffs !== nextBuffs) {
+      const nodes = labels.map(label => {
+        const span = document.createElement('span');
+        span.textContent = label;
+        return span;
+      });
+      $('hudBuffs').replaceChildren(...nodes);
+      displayedBuffs = nextBuffs;
+    }
   }
 
   function updateBestLabels() {

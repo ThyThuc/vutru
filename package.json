@@ -8,7 +8,9 @@
   },
   "scripts": {
     "start": "node backend/server.js",
-    "check": "node --check backend/server.js && node --check frontend/device.js && node --check frontend/aliens.js && node --check frontend/renderer.js && node --check frontend/app.js",
-    "test": "node --test"
+    "check": "node --check backend/server.js && node --check frontend/device.js && node --check frontend/aliens.js && node --check frontend/renderer.js && node --check frontend/app.js && node --check frontend/offline.js && node --check frontend/sw.js && node --check tools/source-vault.js",
+    "test": "node --test",
+    "encrypt-source": "node tools/source-vault.js encrypt",
+    "verify-encrypted-source": "node tools/source-vault.js verify"
   }
 }

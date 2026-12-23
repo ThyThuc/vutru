@@ -76,6 +76,7 @@ test('unknown files and unsupported methods return useful status codes', async (
   const response = await fetch(baseUrl, { method: 'POST' });
   assert.equal(response.status, 405);
   assert.equal(response.headers.get('allow'), 'GET, HEAD');
+  assert.equal((await fetch(`${baseUrl}/app.js`, { method: 'PUT', body: 'tamper' })).status, 405);
 });
 
 test('malformed paths do not crash the service or expose files outside frontend', async () => {
@@ -84,4 +85,56 @@ test('malformed paths do not crash the service or expose files outside frontend'
     assert.ok([400, 403, 404].includes(response.status), `${route}: ${response.status}`);
   }
   assert.equal((await fetch(`${baseUrl}/healthz`)).status, 200);
+});
+
+test('only the intended game files are public and security headers are present', async () => {
+  for (const route of ['/README.md', '/.env', '/.git/config', '/backend/server.js', '/backend/game.test.js', '/package-lock.json', '/assets/', '/assets/secret.json']) {
+    assert.equal((await fetch(`${baseUrl}${route}`)).status, 404, route);
+  }
+  const response = await fetch(baseUrl);
+  assert.equal(response.headers.get('x-frame-options'), 'DENY');
+  assert.equal(response.headers.get('cross-origin-resource-policy'), 'same-origin');
+  assert.equal(response.headers.get('cross-origin-opener-policy'), 'same-origin');
+  assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+  assert.match(response.headers.get('content-security-policy'), /connect-src 'self'/);
+  assert.match(response.headers.get('content-security-policy'), /worker-src 'self'/);
+  assert.match(response.headers.get('content-security-policy'), /style-src 'self';/);
+  assert.doesNotMatch(response.headers.get('content-security-policy'), /unsafe-inline/);
+  assert.match(response.headers.get('content-security-policy'), /require-trusted-types-for 'script'/);
+  assert.match(response.headers.get('content-security-policy'), /trusted-types sw-url/);
+  assert.equal(response.headers.get('access-control-allow-origin'), null);
+  const worker = await fetch(`${baseUrl}/sw.js`);
+  assert.equal(worker.status, 200);
+  assert.match(worker.headers.get('content-type'), /^text\/javascript/);
+});
+
+test('cached files use ETags and a matching request receives no body', async () => {
+  const first = await fetch(`${baseUrl}/app.js`);
+  const etag = first.headers.get('etag');
+  assert.ok(etag);
+  assert.equal(first.headers.get('cache-control'), 'no-cache');
+  const cached = await fetch(`${baseUrl}/app.js`, { headers: { 'If-None-Match': etag } });
+  assert.equal(cached.status, 304);
+  assert.equal(await cached.text(), '');
+  const image = await fetch(`${baseUrl}/assets/orion-nebula.jpg`);
+  assert.equal(image.headers.get('cache-control'), 'public, max-age=86400');
+});
+
+test('many legitimate requests do not trigger an application rate limit', async () => {
+  const busyServer = createServer();
+  await new Promise((resolve, reject) => {
+    busyServer.once('error', reject);
+    busyServer.listen(0, '127.0.0.1', resolve);
+  });
+  const url = `http://127.0.0.1:${busyServer.address().port}`;
+  try {
+    for (let batch = 0; batch < 10; batch++) {
+      const responses = await Promise.all(Array.from({ length: 100 }, () =>
+        fetch(`${url}/device.js`, { method: 'HEAD' })));
+      for (const response of responses) assert.equal(response.status, 200);
+    }
+    assert.equal((await fetch(`${url}/healthz`)).status, 200);
+  } finally {
+    await new Promise(resolve => busyServer.close(resolve));
+  }
 });
